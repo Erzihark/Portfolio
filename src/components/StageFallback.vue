@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Placeholder for a 3D stage: a simple outline of a bench with three boxes.
 // It shows in the server HTML, while the scene loads, and when WebGL fails.
-// With `loading`, it shows a spinner and that text. With `text`, it shows the failure text.
-defineProps<{ text?: string; loading?: string }>();
+// With `loading`, the outline pulses and shows no text. With `text`, it shows the failure text.
+defineProps<{ text?: string; loading?: boolean }>();
 </script>
 
 <template>
@@ -15,10 +15,6 @@ defineProps<{ text?: string; loading?: string }>();
             <path d="M215 118 V88 L245 82 V112 Z" stroke="var(--color-accent-2)" />
         </svg>
         <p v-if="text" class="fb__text">{{ text }}</p>
-        <p v-else-if="loading" class="fb__text fb__loading" role="status">
-            <span class="spinner" aria-hidden="true"></span>
-            {{ loading }}
-        </p>
     </div>
 </template>
 
@@ -46,14 +42,14 @@ svg {
     font-family: var(--font-heading);
     font-size: var(--text-sm);
 }
-.fb__loading {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-}
 @keyframes fb-pulse {
     50% {
         opacity: 0.35;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .fb--loading svg {
+        animation: none;
     }
 }
 </style>

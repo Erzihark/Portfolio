@@ -68,9 +68,9 @@ Before each task, put the page back at the top.
 
 | # | Task (read aloud) | Correct first tap | Belief it tests |
 |---|---|---|---|
-| 1 | "Te gustaría que esta persona te ayudara con tu negocio. ¿Dónde tocas para empezar?" | Hero "Cuéntame tu caso" or nav "Escríbeme" | 5 |
+| 1 | "Te gustaría que esta persona te ayudara con tu negocio. ¿Dónde tocas para empezar?" | Hero "Cuéntame qué necesitas" or nav "Contacto" | 5 |
 | 2 | "En tu negocio los pedidos se pierden entre Excel y WhatsApp. Quieres saber si él resuelve eso. ¿Dónde tocas?" | Nav "Servicios", the "Sistemas internos" card, or a chip in Arma tu sistema | 1 |
-| 3 | "Quieres saber si ya hizo algo parecido para otra empresa. ¿Dónde tocas?" | Nav "Servicios" or a "Caso real" line | 2 |
+| 3 | "Quieres saber si ya hizo algo parecido para otra empresa. ¿Dónde tocas?" | Nav "Resultados", a Resultados card, or a "Prueba" line in a Servicios card | 2 |
 | 4 | "No sabes nada de tecnología y quieres saber cómo sería trabajar con él. ¿Dónde tocas?" | Hero "Cómo trabajo" or nav "Cómo trabajo" | 3 |
 | 5 | "Te preocupa el costo. ¿Dónde buscarías esa información?" | Nav or hero "Cómo trabajo" (price and mensualidades note), or the Contacto section | 5 |
 
@@ -106,5 +106,32 @@ Compare these values with the 2–4 week baseline. Use the same number of days b
 | Form sends | Smart event `contact_form_sent` ÷ sessions | Goes up |
 | Scroll depth | Dashboard → Scroll depth, and the heatmap of the home page on mobile | Fewer people leave before Servicios |
 | Where people leave | Scroll heatmap on mobile, around Arma tu sistema | If many people leave there, cut that section next |
+
+### Funnel events (smart events in Clarity)
+
+Read the funnel from top to bottom. A large drop between two steps shows where to work next.
+
+| Event | When it fires |
+|---|---|
+| `hero_step_click` | The visitor taps a step under the hero 3D view. |
+| `hero_details_click` | The visitor taps "Ver detalles" next to the hero caption. |
+| `build_chip_on` | The visitor turns on a chip in Arma tu sistema. |
+| `build_clear` / `build_undo` | The visitor clears all picks / undoes the clear. Many undos mean that "Quitar todo" is too easy to hit. |
+| `build_send_click` | The visitor taps "Cuéntame qué necesitas" under the picks. |
+| `contact_section_viewed` | 30% of the contact section is on screen. |
+| `contact_form_started` | First focus in the form. |
+| `contact_form_invalid` | A submit fails validation. |
+| `contact_form_error` | The send fails or takes more than 15 s. |
+| `contact_form_sent` | The message is sent. |
+
+### Field speed (session tags in Clarity)
+
+Each session has the tags `lcp`, `inp` and `cls` (good, needs-improvement or poor) and `lcp_value`, `inp_value`, `cls_value`. Filter by device "Mobile" and tag `lcp = poor` to watch the slow sessions. Goal: at least 75% of mobile sessions have `lcp = good` and `inp = good`.
+
+Check the dead clicks too: Dashboard → Dead clicks. Dead clicks on the hero steps show that the buttons were not ready (hydration came late).
+
+### Lab check before each deploy
+
+Run `yarn lab`. It builds the site and runs Lighthouse 3 times on `/` and `/en/` with mobile throttling. It fails when the median LCP is more than 2500 ms, TBT is more than 800 ms, CLS is more than 0.1, or accessibility is less than 95.
 
 Look at mobile and desktop separately. The goal is mobile.

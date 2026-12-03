@@ -37,31 +37,35 @@ async function smoothScroll() {
 }
 
 // Fade in blocks below the fold when they enter the viewport.
-async function reveal() {
+// Nothing waits for gsap: a block that enters the view before gsap loads shows at once.
+function reveal() {
     const root = document.documentElement;
-    let gsap: typeof import('gsap').gsap;
-    try {
-        ({ gsap } = await import('gsap'));
-    } catch {
-        root.classList.remove('reveal-pending');
-        return;
-    }
     const items = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]')).filter(
         (el) => el.getBoundingClientRect().top > window.innerHeight * 0.92
     );
-    if (!items.length) {
-        root.classList.remove('reveal-pending');
-        return;
-    }
-    gsap.set(items, { opacity: 0, y: 24 });
-    // The inline styles now hide the items, so the CSS guard can go.
+    // Hide only the blocks below the fold, then remove the page-wide guard.
+    items.forEach((el) => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(24px)';
+    });
     root.classList.remove('reveal-pending');
+    if (!items.length) return;
+
+    let gsap: typeof import('gsap').gsap | null = null;
+    import('gsap').then((m) => (gsap = m.gsap)).catch(() => {});
+
     const io = new IntersectionObserver(
         (entries) => {
             for (const e of entries) {
                 if (!e.isIntersecting) continue;
-                io.unobserve(e.target);
-                gsap.to(e.target, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', clearProps: 'all' });
+                const el = e.target as HTMLElement;
+                io.unobserve(el);
+                if (gsap) {
+                    gsap.to(el, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', clearProps: 'all' });
+                } else {
+                    el.style.opacity = '';
+                    el.style.transform = '';
+                }
             }
         },
         { rootMargin: '0px 0px -8% 0px' }
@@ -72,5 +76,5 @@ async function reveal() {
 watchSections();
 if (!reduced) {
     void smoothScroll();
-    void reveal();
+    reveal();
 }

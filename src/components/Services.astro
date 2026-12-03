@@ -23,8 +23,8 @@ const sec = useTranslations(Astro.props.locale).crocky.sections;
             {
                 t.items.map((item, i) => (
                     <li data-reveal>
-                        <article class="card hud" data-crocky={item.say} tabindex="0">
-                            <p class="tag">SRV · 0{i + 1}</p>
+                        <article id={`srv-${i + 1}`} class="card hud" data-crocky={item.say}>
+                            <p class="tag">0{i + 1}</p>
                             <h3>{item.title}</h3>
                             <dl>
                                 <div>
@@ -72,7 +72,7 @@ const sec = useTranslations(Astro.props.locale).crocky.sections;
         transition: border-color var(--dur-fast) var(--ease-out);
     }
     .card:hover,
-    .card:focus-visible {
+    .card:target {
         border-color: var(--color-accent);
     }
     h3 {

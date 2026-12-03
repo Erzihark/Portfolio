@@ -15,7 +15,7 @@ export default {
     proof: 'Resultados',
     process: 'Cómo trabajo',
     about: 'Sobre mí',
-    contact: 'Escríbeme',
+    contact: 'Contacto',
     language: 'Idioma'
   },
   hero: {
@@ -31,11 +31,11 @@ export default {
     ],
     stageAria: 'Vista 3D de cuatro cosas que puedo construir, una por cada tipo de servicio',
     stageFallback: '3D no disponible',
-    stageLoading: 'Cargando 3D…',
     stepsLabel: 'Tipos de servicio',
     ctaSay1: 'Escríbeme qué te estorba. Lo hablamos sin tecnicismos.',
     ctaSay2: 'Aquí te cuento cómo trabajo, paso a paso.',
-    stageSay: 'Así se arma:'
+    stageSay: 'Así se arma:',
+    stageMore: 'Ver detalles'
   },
   services: {
     tag: 'SERVICIOS',
@@ -90,20 +90,20 @@ export default {
     sub: 'Marca lo que te pasa en tu negocio y mira cómo podríamos resolverlo.',
     stageAria: 'Vista 3D de lo que podríamos construir, una parte por cada área',
     stageFallback: '3D no disponible',
-    stageLoading: 'Cargando 3D…',
     counterNone: 'Sin selección',
-    counter: '{n} de 4 áreas en marcha',
+    counter: '{n} de 4 áreas elegidas',
     clear: 'Quitar todo',
+    undo: 'Deshacer',
     resultTag: 'LO QUE PODRÍAMOS CONSTRUIR',
     empty: 'Marca lo que te pasa y aquí verás cómo podríamos ayudarte.',
-    send: 'Contarle esto a Manuel',
+    send: 'Cuéntame qué necesitas',
     greeting: '¡Hola! Cuéntame qué te quita el sueño y lo armamos.',
     removed: 'Listo, lo quito.',
     lines: [
       {
         id: 'ops',
         n: '01',
-        title: 'Operación y datos',
+        title: 'Sistemas internos y automatización',
         module: 'Panel de tu negocio',
         chips: [
           {
@@ -136,7 +136,7 @@ export default {
       {
         id: 'app',
         n: '02',
-        title: 'App o idea nueva',
+        title: 'Apps y productos nuevos',
         module: 'Tu app',
         chips: [
           {
@@ -163,7 +163,7 @@ export default {
       {
         id: 'soft',
         n: '03',
-        title: 'Software existente',
+        title: 'Mejorar software existente',
         module: 'Tu sistema, mejorado',
         chips: [
           {
@@ -189,7 +189,7 @@ export default {
       {
         id: 'exp',
         n: '04',
-        title: 'Experiencias y datos',
+        title: 'Experiencias interactivas y datos',
         module: 'Tu marca y tus clientes',
         chips: [
           {
@@ -307,6 +307,7 @@ export default {
     submit: 'Enviar mensaje',
     sending: 'Enviando…',
     refresh: 'Actualizar con mi selección',
+    prefilled: 'Lo llené con lo que elegiste. Puedes editarlo.',
     errName: 'Escribe tu nombre.',
     errEmail: 'Escribe un correo válido, por ejemplo nombre@correo.com.',
     errMessage: 'Cuéntame un poco lo que necesitas.',

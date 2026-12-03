@@ -17,7 +17,7 @@ const en: typeof es = {
     proof: 'Results',
     process: 'How I work',
     about: 'About',
-    contact: 'Email me',
+    contact: 'Contact',
     language: 'Language'
   },
   hero: {
@@ -33,11 +33,11 @@ const en: typeof es = {
     ],
     stageAria: 'A 3D view of four things I can build, one for each type of service',
     stageFallback: '3D not available',
-    stageLoading: 'Loading 3D…',
     stepsLabel: 'Types of service',
     ctaSay1: 'Tell me what is in your way. We talk it through without jargon.',
     ctaSay2: 'Here I explain how I work, step by step.',
-    stageSay: 'This is how it is built:'
+    stageSay: 'This is how it is built:',
+    stageMore: 'See details'
   },
   services: {
     tag: 'SERVICES',
@@ -92,20 +92,20 @@ const en: typeof es = {
     sub: 'Mark what is happening in your business and see how we could solve it.',
     stageAria: 'A 3D view of what we could build, one part for each area',
     stageFallback: '3D not available',
-    stageLoading: 'Loading 3D…',
     counterNone: 'Nothing selected',
-    counter: '{n} of 4 areas under way',
+    counter: '{n} of 4 areas selected',
     clear: 'Clear all',
+    undo: 'Undo',
     resultTag: 'WHAT WE COULD BUILD',
     empty: 'Mark what is happening and you will see here how we could help.',
-    send: 'Tell Manuel about this',
+    send: 'Tell me what you need',
     greeting: 'Hi! Tell me what keeps you up at night and we build it.',
     removed: 'Done, I took it out.',
     lines: [
       {
         id: 'ops',
         n: '01',
-        title: 'Operations and data',
+        title: 'Internal systems and automation',
         module: 'Your business panel',
         chips: [
           {
@@ -138,7 +138,7 @@ const en: typeof es = {
       {
         id: 'app',
         n: '02',
-        title: 'New app or idea',
+        title: 'New apps and products',
         module: 'Your app',
         chips: [
           {
@@ -165,7 +165,7 @@ const en: typeof es = {
       {
         id: 'soft',
         n: '03',
-        title: 'Existing software',
+        title: 'Improving existing software',
         module: 'Your system, improved',
         chips: [
           {
@@ -192,7 +192,7 @@ const en: typeof es = {
       {
         id: 'exp',
         n: '04',
-        title: 'Experiences and data',
+        title: 'Interactive experiences and data',
         module: 'Your brand and your customers',
         chips: [
           {
@@ -309,6 +309,7 @@ const en: typeof es = {
     submit: 'Send message',
     sending: 'Sending…',
     refresh: 'Update with my selection',
+    prefilled: 'Filled in with your picks. You can edit it.',
     errName: 'Enter your name.',
     errEmail: 'Enter a valid email, for example name@email.com.',
     errMessage: 'Tell me a little about what you need.',

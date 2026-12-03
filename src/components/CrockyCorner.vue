@@ -6,6 +6,7 @@ import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import type { Messages } from '../i18n';
 import type { Stage } from '../lib/crockyRig';
 import { crocky } from '../lib/store';
+import { whenQuiet } from '../lib/defer';
 
 const props = defineProps<{ t: Messages['crocky'] }>();
 
@@ -14,6 +15,7 @@ const collapsed = ref(false);
 const bubbleOpen = ref(false);
 const failed = ref(false);
 const ready = ref(false);
+const starting = ref(false);
 const base = ref(props.t.greeting);
 const hover = ref<string | null>(null);
 const text = computed(() => hover.value ?? base.value);
@@ -26,6 +28,8 @@ let leaveTimer = 0;
 let petTimer = 0;
 let hideTimer = 0;
 let petN = 0;
+let armTimer = 0;
+const ARM_EVENTS = ['scroll', 'pointerdown', 'keydown'] as const;
 const isPhone = () => window.innerWidth < 640;
 
 function applyAim() {
@@ -45,8 +49,27 @@ function open() {
     armAutoHide();
 }
 
+// The portrait loads three.js and the model, so it waits.
+// Phones: until the first scroll, tap or key. Larger screens: also after load and idle time.
+function armedStart() {
+    disarm();
+    if (!collapsed.value) void startPortrait();
+}
+function armPortrait() {
+    ARM_EVENTS.forEach((ev) => window.addEventListener(ev, armedStart, { passive: true }));
+    if (isPhone() || !portraitHost.value) return;
+    void whenQuiet(portraitHost.value).then(() => {
+        if (alive && !stage) armTimer = window.setTimeout(armedStart, 1000);
+    });
+}
+function disarm() {
+    window.clearTimeout(armTimer);
+    ARM_EVENTS.forEach((ev) => window.removeEventListener(ev, armedStart));
+}
+
 async function startPortrait() {
     if (stage || !portraitHost.value) return;
+    starting.value = true;
     rig ??= await import('../lib/crockyRig');
     if (!alive || stage || !portraitHost.value) return;
     const s = rig.createStage(
@@ -74,6 +97,7 @@ function stopPortrait() {
     stage?.dispose();
     stage = null;
     ready.value = false;
+    starting.value = false;
 }
 
 function collapse() {
@@ -190,13 +214,14 @@ onMounted(() => {
     document.addEventListener('pointerout', onOut);
     document.addEventListener('focusin', onFocusIn);
     document.addEventListener('focusout', onFocusOut);
-    if (!collapsed.value) void startPortrait();
+    if (!collapsed.value) armPortrait();
 });
 onBeforeUnmount(() => {
     alive = false;
     window.clearTimeout(leaveTimer);
     window.clearTimeout(petTimer);
     window.clearTimeout(hideTimer);
+    disarm();
     document.removeEventListener('pointerover', onOver);
     document.removeEventListener('pointerout', onOut);
     document.removeEventListener('focusin', onFocusIn);
@@ -214,7 +239,7 @@ onBeforeUnmount(() => {
             <div class="pwrap">
                 <button class="portrait" type="button" :aria-label="t.pet" @click="pet">
                     <span ref="portraitHost" class="portrait__canvas"></span>
-                    <span v-if="failed" class="portrait__fallback">{{ t.name }}</span>
+                    <span v-if="failed || !starting" class="portrait__fallback">{{ t.name }}</span>
                     <span v-else-if="!ready" class="portrait__fallback" role="status">
                         <span class="spinner" aria-hidden="true"></span>
                         <span class="sr-only">{{ t.loading }}</span>

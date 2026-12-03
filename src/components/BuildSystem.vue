@@ -7,6 +7,8 @@ import type { Stage } from '../lib/crockyRig';
 import type { Modules, LineId } from '../lib/buildModules';
 import { selection, toggleChip, clearChips, crocky, crockySay } from '../lib/store';
 import StageFallback from './StageFallback.vue';
+import { track } from '../lib/track';
+import { whenQuiet } from '../lib/defer';
 
 const props = defineProps<{ t: Messages['build'] }>();
 
@@ -33,14 +35,42 @@ const counter = computed(() =>
     summary.value.length ? props.t.counter.replace('{n}', String(summary.value.length)) : props.t.counterNone
 );
 
+// "Clear all" keeps the old picks for a short time, so the visitor can undo it.
+const UNDO_MS = 8000;
+const undoPicks = ref<string[] | null>(null);
+let undoTimer = 0;
+function dropUndo() {
+    window.clearTimeout(undoTimer);
+    undoPicks.value = null;
+}
+
 function toggle(id: string, say: string) {
+    dropUndo();
     const added = toggleChip(id);
+    if (added) track('build_chip_on');
     if (added) crockySay(say);
     else crockySay(selection.selected.length ? props.t.removed : props.t.greeting);
 }
 function clearAll() {
+    const old = [...selection.selected];
+    track('build_clear');
     clearChips();
     crockySay(props.t.greeting);
+    undoPicks.value = old;
+    window.clearTimeout(undoTimer);
+    undoTimer = window.setTimeout(dropUndo, UNDO_MS);
+}
+function undoClear() {
+    const old = undoPicks.value ?? [];
+    track('build_undo');
+    dropUndo();
+    old.forEach((id) => toggleChip(id));
+}
+// Move focus to the pre-filled message. The smooth scroll still runs.
+// The timeout runs after the anchor navigation, which resets focus.
+function focusMessage() {
+    track('build_send_click');
+    window.setTimeout(() => document.getElementById('contact-message')?.focus({ preventScroll: true }));
 }
 
 // Slot spots (x, z) and module scale. Wide: one row. Compact: 2 x 2 grid.
@@ -55,6 +85,8 @@ const GRID = {
 };
 
 onMounted(async () => {
+    if (host.value) await whenQuiet(host.value);
+    if (!alive) return;
     const [rig, kit, bm, three] = await Promise.all([
         import('../lib/crockyRig'),
         import('../lib/threeKit'),
@@ -150,6 +182,7 @@ watch(
 
 onBeforeUnmount(() => {
     alive = false;
+    window.clearTimeout(undoTimer);
     stage?.dispose();
     stage = null;
     modules = null;
@@ -161,7 +194,7 @@ onBeforeUnmount(() => {
     <div class="build">
         <div class="picker">
             <div v-for="l in t.lines" :key="l.id" class="group" role="group" :aria-labelledby="'grp-' + l.id">
-                <p :id="'grp-' + l.id" class="tag">SRV · {{ l.n }} · {{ l.title }}</p>
+                <p :id="'grp-' + l.id" class="tag">{{ l.n }} · {{ l.title }}</p>
                 <div class="chips">
                     <button
                         v-for="c in l.chips"
@@ -183,15 +216,18 @@ onBeforeUnmount(() => {
             <button v-if="selection.selected.length" type="button" class="clear" @click="clearAll">
                 {{ t.clear }}
             </button>
+            <button v-else-if="undoPicks" type="button" class="clear" @click="undoClear">
+                {{ t.undo }}
+            </button>
         </div>
         <div class="stage" role="img" :aria-label="t.stageAria">
             <div ref="host" class="stage__canvas"></div>
             <span ref="marker" class="aim" aria-hidden="true"></span>
             <StageFallback
-            v-if="!ready"
-            :text="failed ? t.stageFallback : undefined"
-            :loading="failed ? undefined : t.stageLoading"
-        />
+                v-if="!ready"
+                :text="failed ? t.stageFallback : undefined"
+                :loading="!failed"
+            />
             <div class="labels" :class="{ 'labels--abs': positioned }" aria-hidden="true">
                 <span
                     v-for="(l, i) in t.lines"
@@ -204,7 +240,7 @@ onBeforeUnmount(() => {
                             : undefined
                     "
                 >
-                    SRV · {{ l.n }}<br />{{ l.title }}
+                    {{ l.n }} · {{ l.title }}
                 </span>
             </div>
         </div>
@@ -215,7 +251,7 @@ onBeforeUnmount(() => {
             <ul v-else class="mods">
                 <li v-for="s in summary" :key="s.line.id" class="mod">
                     <p class="mod__title">
-                        <span class="tag">SRV · {{ s.line.n }}</span>
+                        <span class="tag">{{ s.line.n }}</span>
                         {{ s.line.module }}
                     </p>
                     <ul>
@@ -223,7 +259,7 @@ onBeforeUnmount(() => {
                     </ul>
                 </li>
             </ul>
-            <a v-if="summary.length" class="send" href="#contacto">{{ t.send }}</a>
+            <a v-if="summary.length" class="send" href="#contacto" @click="focusMessage">{{ t.send }}</a>
         </div>
     </div>
 </template>
@@ -352,11 +388,16 @@ onBeforeUnmount(() => {
     left: 0;
     top: 0;
     width: max-content;
+    /* The line titles are long, so they wrap under the module. */
+    max-width: 10rem;
     text-align: center;
-    white-space: nowrap;
+    text-wrap: balance;
 }
 .slot--on {
     color: var(--color-accent);
+}
+.labels--abs .slot--compact {
+    max-width: 7.5rem;
 }
 .slot--compact {
     font-size: 0.5625rem;

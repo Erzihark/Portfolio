@@ -18,7 +18,8 @@ export default defineConfig({
     site: 'https://manuelcarretero.dev',
     trailingSlash: 'always',
     // GitHub Pages (Jekyll) hides folders that start with "_".
-    build: { assets: 'assets' },
+    // Inline CSS: the page has one route, so this removes two render-blocking requests.
+    build: { assets: 'assets', inlineStylesheets: 'always' },
     integrations: [
         vue(),
         sitemap({

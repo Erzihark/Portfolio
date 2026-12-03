@@ -4,6 +4,9 @@ import '@fontsource-variable/dm-sans';
 import '@/styles/global.css';
 import 'lenis/dist/lenis.css';
 import { localePath, useTranslations, type Locale } from '@/i18n';
+// The CSS declares these fonts, so the browser finds them late. Preload the Latin files.
+import dmSansUrl from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
+import groteskUrl from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
 
 interface Props {
     title: string;
@@ -68,6 +71,8 @@ const jsonLd = {
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title}</title>
+        <link rel="preload" href={dmSansUrl} as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href={groteskUrl} as="font" type="font/woff2" crossorigin />
         <meta name="description" content={description} />
         <link rel="canonical" href={canonical} />
         <link rel="alternate" hreflang="es" href={urlEs} />
@@ -171,9 +176,21 @@ const jsonLd = {
         </script>
         <script>
             // Microsoft Clarity. Runs only when PUBLIC_CLARITY_ID is set and not in dev.
+            // It starts after the load event, so it does not compete with the first paint.
             import Clarity from '@microsoft/clarity';
+            import { flushQueue } from '../lib/track';
+            import { reportVitals } from '../lib/vitals';
             const id = import.meta.env.PUBLIC_CLARITY_ID;
-            if (id && import.meta.env.PROD) Clarity.init(id);
+            const start = () => {
+                Clarity.init(id);
+                flushQueue();
+            };
+            // Field Web Vitals use buffered entries, so they can start now.
+            if (id && import.meta.env.PROD) reportVitals();
+            if (id && import.meta.env.PROD) {
+                if (document.readyState === 'complete') start();
+                else window.addEventListener('load', start, { once: true });
+            }
         </script>
         <slot name="head" />
     </head>

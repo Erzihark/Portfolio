@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "prototype": "astro dev --open /prototype/hero-crocky/",
     "prototype:build": "astro dev --open /prototype/build-system/",
-    "deploy": "astro build && gh-pages -t -d dist"
+    "deploy": "astro build && gh-pages -t -d dist",
+    "lab": "astro build && node scripts/lab-check.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.5",
@@ -22,7 +23,8 @@
     "gsap": "^3.15.1",
     "lenis": "^1.3.27",
     "three": "^0.187.0",
-    "vue": "^3.5.45"
+    "vue": "^3.5.45",
+    "web-vitals": "^5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

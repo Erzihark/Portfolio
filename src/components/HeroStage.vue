@@ -5,6 +5,8 @@ import { ref, onMounted, onBeforeUnmount } from 'vue';
 import type { Stage } from '../lib/crockyRig';
 import type { HeroBuilds } from '../lib/heroBuilds';
 import { crocky, crockySay } from '../lib/store';
+import { whenQuiet } from '../lib/defer';
+import { track } from '../lib/track';
 import StageFallback from './StageFallback.vue';
 
 defineOptions({ inheritAttrs: false });
@@ -13,9 +15,9 @@ const props = defineProps<{
     items: { title: string; say: string }[];
     ariaLabel: string;
     fallback: string;
-    loading: string;
     stepsLabel: string;
     stageSay: string;
+    stageMore: string;
 }>();
 
 const host = ref<HTMLElement | null>(null);
@@ -27,14 +29,21 @@ const paused = ref(false);
 let stage: Stage | null = null;
 let builds: HeroBuilds | null = null;
 let alive = true;
+// After a tap or click, autoplay waits so the visitor can read the chosen step.
+const HOLD_MS = 8000;
+let holdUntil = 0;
 
 function choose(i: number) {
+    track('hero_step_click');
     idx.value = i;
+    holdUntil = performance.now() + HOLD_MS;
     builds?.set(i);
     crockySay(props.items[i]!.say);
 }
 
 onMounted(async () => {
+    if (host.value) await whenQuiet(host.value);
+    if (!alive) return;
     const [rig, hb] = await Promise.all([import('../lib/crockyRig'), import('../lib/heroBuilds')]);
     if (!alive || !host.value) return;
     const reduced = rig.prefersReduced();
@@ -50,7 +59,7 @@ onMounted(async () => {
     H.layout(host.value.clientWidth || 1, host.value.clientHeight || 1);
     let first = true;
     s.onFrame = (dt) => {
-        const play = !reduced && !paused.value;
+        const play = !reduced && !paused.value && performance.now() > holdUntil;
         const frac = H.frame(dt, play);
         const bars = dock.value?.querySelectorAll<HTMLElement>('.step__bar');
         bars?.forEach((el, i) => {
@@ -92,7 +101,7 @@ onBeforeUnmount(() => {
         <StageFallback
             v-if="!ready"
             :text="failed ? fallback : undefined"
-            :loading="failed ? undefined : loading"
+            :loading="!failed"
         />
     </div>
     <div
@@ -103,7 +112,10 @@ onBeforeUnmount(() => {
         @focusin="paused = true"
         @focusout="paused = false"
     >
-        <p class="tag caption">BUILD 0{{ idx + 1 }} / 0{{ items.length }} · {{ items[idx]!.title }}</p>
+        <p class="caption">
+            <span class="tag">0{{ idx + 1 }} / 0{{ items.length }} · {{ items[idx]!.title }}</span>
+            <a class="more" :href="'#srv-' + (idx + 1)" @click="track('hero_details_click')">{{ stageMore }}</a>
+        </p>
         <ol class="steps" :aria-label="stepsLabel">
             <li v-for="(s, i) in items" :key="s.title">
                 <button
@@ -113,7 +125,7 @@ onBeforeUnmount(() => {
                     :data-crocky="s.say"
                     @click="choose(i)"
                 >
-                    <span class="tag">SRV · 0{{ i + 1 }}</span>
+                    <span class="tag">0{{ i + 1 }}</span>
                     <span class="step__title">{{ s.title }}</span>
                     <span class="step__bar" aria-hidden="true"></span>
                 </button>
@@ -137,9 +149,25 @@ onBeforeUnmount(() => {
     z-index: 2;
 }
 .caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-3);
     min-height: 32px;
     margin-bottom: var(--space-2);
+}
+.caption .tag {
     color: var(--color-accent);
+}
+.more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+.more:hover {
+    color: var(--color-text);
 }
 .steps {
     display: grid;
