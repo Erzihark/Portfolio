@@ -1418,6 +1418,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@microsoft/clarity@npm:^1.0.2":
+  version: 1.0.2
+  resolution: "@microsoft/clarity@npm:1.0.2"
+  checksum: 10c0/43986711a39115097348b38f8203f02e86ebc251d79a1673f05b0e1b562513e21045892e889551d271d6c2186cd6bd84f69a968fd46c3e563ebed5153c262a4e
+  languageName: node
+  linkType: hard
+
 "@napi-rs/wasm-runtime@npm:1.2.4":
   version: 1.2.4
   resolution: "@napi-rs/wasm-runtime@npm:1.2.4"
@@ -4769,6 +4776,7 @@ __metadata:
     "@emailjs/browser": "npm:^5.0.3"
     "@fontsource-variable/dm-sans": "npm:^5.3.0"
     "@fontsource-variable/space-grotesk": "npm:^5.3.0"
+    "@microsoft/clarity": "npm:^1.0.2"
     "@types/three": "npm:^0.187.0"
     astro: "npm:^6"
     gh-pages: "npm:^6.3.0"

@@ -60,3 +60,19 @@ const labels: Record<string, string> = Object.fromEntries(
         }
     }
 </style>
+
+<script>
+    // Send a Clarity event once, when the contact section is seen.
+    const el = document.getElementById('contacto');
+    if (el && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+            (entries) => {
+                if (!entries.some((e) => e.isIntersecting)) return;
+                (window as any).clarity?.('event', 'contact_section_viewed');
+                io.disconnect();
+            },
+            { threshold: 0.3 }
+        );
+        io.observe(el);
+    }
+</script>

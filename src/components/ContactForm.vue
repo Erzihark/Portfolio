@@ -64,6 +64,8 @@ async function submit() {
             'V9o4OVcSSzL1MT7jV'
         );
         status.value = 'success';
+        // Clarity conversion event. Safe if Clarity is missing.
+        (window as any).clarity?.('event', 'contact_form_sent');
         name.value = '';
         email.value = '';
         edited.value = false;

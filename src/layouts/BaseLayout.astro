@@ -169,6 +169,12 @@ const jsonLd = {
                 if (lang === 'en') location.replace(homeEn + location.search + location.hash);
             })();
         </script>
+        <script>
+            // Microsoft Clarity. Runs only when PUBLIC_CLARITY_ID is set and not in dev.
+            import Clarity from '@microsoft/clarity';
+            const id = import.meta.env.PUBLIC_CLARITY_ID;
+            if (id && import.meta.env.PROD) Clarity.init(id);
+        </script>
         <slot name="head" />
     </head>
     <body>
